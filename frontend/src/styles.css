@@ -1599,6 +1599,27 @@ a.tab-item {
   border-radius: 16px;
 }
 
+.demolished {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0 16px;
+  text-align: center;
+}
+
+.demolished img {
+  width: min(220px, 60vw);
+  height: auto;
+  border-radius: 16px;
+}
+
+.demolished p {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
 .break-page h1 {
   margin: 0;
   font-size: 28px;
