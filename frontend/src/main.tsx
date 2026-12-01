@@ -7,7 +7,7 @@ import { BreakPage } from './components/BreakPage'
 import './styles.css'
 
 // Set to false to bring the app back.
-const ON_BREAK = true
+const ON_BREAK = false
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
