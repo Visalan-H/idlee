@@ -1593,6 +1593,12 @@ a.tab-item {
   font-family: var(--font-sans);
 }
 
+.break-cat {
+  width: min(240px, 70vw);
+  height: auto;
+  border-radius: 16px;
+}
+
 .break-page h1 {
   margin: 0;
   font-size: 28px;
