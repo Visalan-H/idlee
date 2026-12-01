@@ -13,12 +13,19 @@ import { useTheme } from './hooks/useTheme'
 import { nearYouList, rankRooms, soonestToFree } from './rank'
 import type { Ranked } from './rank'
 import { fmtTime } from './status'
-import { parseRoom, searchScore } from './room'
+import { DEMOLISHED_ROOMS, parseRoom, searchScore } from './room'
 import { inferStay } from './stay'
 import type { Room, TodayPayload } from './types'
 import { MoonIcon, SearchIcon, SunIcon, XIcon } from './icons'
 
 export type Tab = 'free' | 'all'
+
+const DEMOLISHED: Ranked[] = DEMOLISHED_ROOMS.map((room) => ({
+  room: { room, fresh: true, fetchedAt: null, sessions: [] },
+  status: { kind: 'unknown', label: 'Demolished' },
+  distance: null,
+  cost: Infinity,
+}))
 
 export default function App({ initialTab = 'free' }: { initialTab?: Tab }) {
   const now = useNow()
@@ -138,7 +145,7 @@ export default function App({ initialTab = 'free' }: { initialTab?: Tab }) {
   const filteredFree = useMemo(() => search(freeRooms), [freeRooms, search])
 
   const filteredAll = useMemo(
-    () => search([...ranked].sort((a, b) => a.room.room.localeCompare(b.room.room))),
+    () => search([...ranked, ...DEMOLISHED].sort((a, b) => a.room.room.localeCompare(b.room.room))),
     [ranked, search],
   )
 

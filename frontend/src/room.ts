@@ -18,6 +18,13 @@ export function parseRoom(room: string): RoomLocation | null {
   return { floor: +m[1], row: +m[2], col: +m[3], index: +m[4] }
 }
 
+/** Rooms that no longer exist. The backend drops them, so the app adds them back by hand. */
+export const DEMOLISHED_ROOMS = ['4681', '4682']
+
+export function isDemolished(room: string) {
+  return DEMOLISHED_ROOMS.includes(room)
+}
+
 export function getRoomFloor(room: string): string {
   const at = parseRoom(room)
   if (!at) return 'Other'

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Room } from '../types'
 import type { SlotCheck } from '../plan'
 import { fmtTime, relative, statusOf } from '../status'
-import { distanceLabel, locationLabel, getRoomFloor } from '../room'
+import { distanceLabel, locationLabel, getRoomFloor, isDemolished } from '../room'
 import { CheckIcon, XIcon, PinIcon } from '../icons'
 import { RoomFacts } from './RoomFacts'
 
@@ -130,74 +130,88 @@ export function RoomDialog({
             </button>
           </div>
 
-          {slotStatus && (
-            <div className={`dialog-status ${slotStatus.state}`}>
-              <span className={`status-dot ${slotStatus.state}`} />
-              <div className="dialog-status-info">
-                <span className="dialog-status-title">{SLOT_TITLE[slotStatus.state]}</span>
-                <span className="dialog-status-sub">
-                  {slotName} · {slotStatus.label}
-                </span>
-              </div>
+          {isDemolished(view.room) ? (
+            <div className="demolished">
+              <img
+                src="/break-cat.webp"
+                alt="A kitten leaping with its arms out"
+                width={1168}
+                height={1136}
+              />
+              <p>This room has been demolished</p>
             </div>
-          )}
-
-          {status && !slotStatus && (
-            <div className={`dialog-status ${status.kind}`}>
-              <span className={`status-dot ${status.kind}`} />
-              <div className="dialog-status-info">
-                <span className="dialog-status-title">{STATUS_TITLE[status.kind]}</span>
-                <span className="dialog-status-sub">{status.label}</span>
-              </div>
-            </div>
-          )}
-
-          {onSetLocation && !isCurrent && (
-            <button
-              type="button"
-              className="btn btn-subtle btn-block"
-              onClick={() => onSetLocation(view.room)}
-            >
-              <PinIcon width={13} height={13} />
-              I am in this room
-            </button>
-          )}
-          {isCurrent && (
-            <span className="current-loc-tag">
-              <CheckIcon width={13} height={13} /> You are here
-            </span>
-          )}
-
-          <div className="dialog-schedule">
-            <h3 className="schedule-heading">{scheduleHeading ?? 'Classes today'}</h3>
-            {view.sessions.length > 0 ? (
-              <div className="schedule-list">
-                {view.sessions.map((s) => {
-                  const start = new Date(s.startsAt)
-                  const end = new Date(s.endsAt)
-                  const isLive = start <= now && now < end
-                  return (
-                    <div key={s.startsAt} className={`schedule-row ${isLive ? 'live' : ''}`}>
-                      <div className="schedule-time">
-                        {fmtTime(start)} – {fmtTime(end)}
-                        {isLive && <span className="live-badge">Now</span>}
-                      </div>
-                      <div className="schedule-course">{s.course ?? 'Booked'}</div>
-                    </div>
-                  )
-                })}
-              </div>
-            ) : (
-              <div className="no-classes">
-                {scheduleHeading ? 'Nothing booked that we can see.' : 'Nothing booked today.'}
+          ) : (
+            <>
+            {slotStatus && (
+              <div className={`dialog-status ${slotStatus.state}`}>
+                <span className={`status-dot ${slotStatus.state}`} />
+                <div className="dialog-status-info">
+                  <span className="dialog-status-title">{SLOT_TITLE[slotStatus.state]}</span>
+                  <span className="dialog-status-sub">
+                    {slotName} · {slotStatus.label}
+                  </span>
+                </div>
               </div>
             )}
-          </div>
 
-          <RoomFacts room={view} onVoted={onVoted} />
+            {status && !slotStatus && (
+              <div className={`dialog-status ${status.kind}`}>
+                <span className={`status-dot ${status.kind}`} />
+                <div className="dialog-status-info">
+                  <span className="dialog-status-title">{STATUS_TITLE[status.kind]}</span>
+                  <span className="dialog-status-sub">{status.label}</span>
+                </div>
+              </div>
+            )}
 
-          {view.fetchedAt && (
-            <div className="dialog-footer">Checked {relative(view.fetchedAt, now)}</div>
+            {onSetLocation && !isCurrent && (
+              <button
+                type="button"
+                className="btn btn-subtle btn-block"
+                onClick={() => onSetLocation(view.room)}
+              >
+                <PinIcon width={13} height={13} />
+                I am in this room
+              </button>
+            )}
+            {isCurrent && (
+              <span className="current-loc-tag">
+                <CheckIcon width={13} height={13} /> You are here
+              </span>
+            )}
+
+            <div className="dialog-schedule">
+              <h3 className="schedule-heading">{scheduleHeading ?? 'Classes today'}</h3>
+              {view.sessions.length > 0 ? (
+                <div className="schedule-list">
+                  {view.sessions.map((s) => {
+                    const start = new Date(s.startsAt)
+                    const end = new Date(s.endsAt)
+                    const isLive = start <= now && now < end
+                    return (
+                      <div key={s.startsAt} className={`schedule-row ${isLive ? 'live' : ''}`}>
+                        <div className="schedule-time">
+                          {fmtTime(start)} – {fmtTime(end)}
+                          {isLive && <span className="live-badge">Now</span>}
+                        </div>
+                        <div className="schedule-course">{s.course ?? 'Booked'}</div>
+                      </div>
+                    )
+                  })}
+                </div>
+              ) : (
+                <div className="no-classes">
+                  {scheduleHeading ? 'Nothing booked that we can see.' : 'Nothing booked today.'}
+                </div>
+              )}
+            </div>
+
+            <RoomFacts room={view} onVoted={onVoted} />
+
+            {view.fetchedAt && (
+              <div className="dialog-footer">Checked {relative(view.fetchedAt, now)}</div>
+            )}
+            </>
           )}
         </div>
       )}
